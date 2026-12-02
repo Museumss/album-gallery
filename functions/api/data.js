@@ -7,9 +7,9 @@ import { readData, writeData, json } from '../_lib/r2.js';
 export async function onRequestGet({ env }) {
   try {
     const data = await readData(env);
-    return json(data);
+    return json({ ...data, bucket: !!env.BUCKET });
   } catch (e) {
-    return json({ albums: [], settings: {}, media: [] });
+    return json({ albums: [], settings: {}, media: [], bucket: !!env.BUCKET });
   }
 }
 

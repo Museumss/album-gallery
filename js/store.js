@@ -11,6 +11,7 @@ const Store = (() => {
 
   let db = { albums: [], settings: mergedSettings({}), media: [] };
   let apiReady = false;
+  let apiBucket = false;
 
   function mergedSettings(saved) {
     const def = window.DEFAULT_SETTINGS;
@@ -68,19 +69,35 @@ const Store = (() => {
     try { await apiPut(); } catch (e) { console.warn('同步到服务端失败', e); }
   }
 
-  /* 启动：先拉取 R2/接口数据，失败则用本地 / 种子数据 */
+  /* 启动：先拉取 R2/接口数据；接口不可用或远端为空时，保留本地 / 种子数据，
+     绝不用空的远端数据覆盖本地已有内容。 */
   async function init() {
+    const local = readLocal();
+    let remote = null;
     try {
-      const remote = await apiGet();
-      db = {
-        albums: Array.isArray(remote.albums) ? remote.albums : [],
-        settings: mergedSettings(remote.settings),
-        media: Array.isArray(remote.media) ? remote.media : []
-      };
+      remote = await apiGet();
       apiReady = true;
+      apiBucket = remote.bucket !== false;
     } catch (e) {
-      db = readLocal();
       apiReady = false;
+      db = local;
+      writeLocal();
+      return db;
+    }
+
+    const remoteAlbums = Array.isArray(remote.albums) ? remote.albums : [];
+    const remoteMedia = Array.isArray(remote.media) ? remote.media : [];
+
+    db = {
+      // 远端有相册用远端；远端为空但本地有内容，保留本地
+      albums: remoteAlbums.length ? remoteAlbums : local.albums,
+      settings: mergedSettings({ ...local.settings, ...(remote.settings || {}) }),
+      media: remoteMedia.length ? remoteMedia : local.media
+    };
+
+    // 远端桶还是空的、本地已有数据：把本地内容回写一份到 R2
+    if (apiReady && !remoteAlbums.length && local.albums.length) {
+      try { await apiPut(); } catch (e) { /* 回写失败则保留本地 */ }
     }
     writeLocal();
     return db;
@@ -135,6 +152,14 @@ const Store = (() => {
 
   function coverOf(album) {
     return album.cover || (album.images && album.images[0]) || '';
+  }
+
+  /* 相对 R2 key（images/…）补上公共域名；http/blob/data 原样返回 */
+  function resolveUrl(url) {
+    if (!url) return '';
+    if (/^(https?:|blob:|data:)/i.test(url)) return url;
+    const base = (db.settings.r2PublicUrl || '').replace(/\/+$/, '');
+    return base ? `${base}/${url.replace(/^\/+/, '')}` : url;
   }
 
   /* ---------- 阅读量 ---------- */
@@ -196,8 +221,10 @@ const Store = (() => {
   }
 
   return {
-    init, getAll, getById, save, remove, replaceAll, search, coverOf,
+    init, getAll, getById, save, remove, replaceAll, search, coverOf, resolveUrl,
     bumpViews, getSettings, saveSettings, getMedia, addMedia, removeMedia,
-    exportDB, importDB, makeId, isApiReady: () => apiReady
+    exportDB, importDB, makeId,
+    isApiReady: () => apiReady,
+    getApiStatus: () => ({ ready: apiReady, bucket: apiBucket })
   };
 })();

@@ -46,12 +46,31 @@
     return sessionStorage.getItem(sessionKey) === '1';
   }
 
+  async function refreshStatus() {
+    const el = document.getElementById('apiStatus');
+    if (!el) return;
+    try {
+      const res = await fetch(`${window.GALLERY_CONFIG.apiBase}/health`);
+      const h = await res.json();
+      if (h.ok) {
+        el.className = 'status-badge ok';
+        el.textContent = h.bucket ? '服务端已连接 · R2 已绑定' : '服务端已连接 · 未绑定 R2';
+      } else {
+        throw new Error('bad health');
+      }
+    } catch (e) {
+      el.className = 'status-badge warn';
+      el.textContent = '本地模式：接口不可用，数据仅存当前浏览器';
+    }
+  }
+
   function showAdmin() {
     loginView.hidden = true;
     adminView.hidden = false;
     renderTable();
     renderMedia();
     fillSettings();
+    refreshStatus();
   }
 
   loginBtn.addEventListener('click', () => {
@@ -89,7 +108,7 @@
     }
 
     tbody.innerHTML = albums.map((a) => {
-      const cover = Store.coverOf(a);
+      const cover = Store.resolveUrl(Store.coverOf(a));
       const thumb = cover
         ? `<img class="admin-thumb" src="${escapeHTML(cover)}" alt="" onerror="this.style.visibility='hidden'" />`
         : '<div class="admin-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--text-faint)">🖼️</div>';
@@ -294,7 +313,7 @@
     grid.innerHTML = media.map((m, i) => `
       <div class="media-card">
         <div class="media-thumb">
-          <img src="${escapeHTML(m.url)}" alt="" loading="lazy" onerror="this.parentElement.textContent='🖼️'" />
+          <img src="${escapeHTML(Store.resolveUrl(m.url))}" alt="" loading="lazy" onerror="this.parentElement.textContent='🖼️'" />
         </div>
         <div class="media-meta">
           <div class="media-name">${escapeHTML(m.name || '未命名')}</div>

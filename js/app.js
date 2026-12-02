@@ -25,7 +25,7 @@
   }
 
   function coverHTML(album) {
-    const cover = Store.coverOf(album);
+    const cover = Store.resolveUrl(Store.coverOf(album));
     if (!cover) return '<div class="cover-fallback">🖼️</div>';
     return `<img src="${escapeHTML(cover)}" alt="${escapeHTML(album.title)}封面"
       loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
@@ -130,7 +130,7 @@
     photoGrid.innerHTML = images.map((url, i) => `
       <div class="photo-item skeleton" style="animation-delay:${Math.min(i * 50, 400)}ms"
         data-index="${i}" role="button" tabindex="0" aria-label="预览第 ${i + 1} 张">
-        <img src="${escapeHTML(url)}" alt="${escapeHTML(album.title)} 第 ${i + 1} 张"
+        <img src="${escapeHTML(Store.resolveUrl(url))}" alt="${escapeHTML(album.title)} 第 ${i + 1} 张"
           loading="lazy" onerror="this.parentElement.style.background='#f3f4f6'" />
       </div>
     `).join('');
@@ -169,7 +169,7 @@
 
   function updateLightbox() {
     const total = lightboxImages.length;
-    lbImg.src = lightboxImages[lightboxIndex];
+    lbImg.src = Store.resolveUrl(lightboxImages[lightboxIndex]);
     lbCounter.textContent = `${lightboxIndex + 1} / ${total}`;
   }
 
