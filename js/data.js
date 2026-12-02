@@ -10,21 +10,10 @@
  *   description 相册描述（可被搜索）
  *   cover       封面图 URL；留空则取 images 的第一张
  *   images      图片 URL 数组
+ *   pinned      是否置顶（true 排在最前）
+ *   views       阅读量
  * ============================================================ */
 window.SEED_ALBUMS = [
-  {
-    id: 'geeker',
-    title: 'YGeeker',
-    date: '2024-07-11',
-    description: 'YGeeker图鉴',
-    cover: 'https://picsum.photos/seed/ygeeker-cover/1200/800',
-    images: [
-      'https://picsum.photos/seed/ygeeker-1/1200/800',
-      'https://picsum.photos/seed/ygeeker-2/1200/800',
-      'https://picsum.photos/seed/ygeeker-3/1200/800',
-      'https://picsum.photos/seed/ygeeker-4/1200/800'
-    ]
-  },
   {
     id: 'galaxy',
     title: '星河灿烂',
@@ -38,7 +27,24 @@ window.SEED_ALBUMS = [
       'https://picsum.photos/seed/galaxy-4/1200/800',
       'https://picsum.photos/seed/galaxy-5/1200/800',
       'https://picsum.photos/seed/galaxy-6/1200/800'
-    ]
+    ],
+    pinned: true,
+    views: 128
+  },
+  {
+    id: 'geeker',
+    title: 'YGeeker',
+    date: '2024-07-11',
+    description: 'YGeeker图鉴',
+    cover: 'https://picsum.photos/seed/ygeeker-cover/1200/800',
+    images: [
+      'https://picsum.photos/seed/ygeeker-1/1200/800',
+      'https://picsum.photos/seed/ygeeker-2/1200/800',
+      'https://picsum.photos/seed/ygeeker-3/1200/800',
+      'https://picsum.photos/seed/ygeeker-4/1200/800'
+    ],
+    pinned: false,
+    views: 64
   },
   {
     id: 'nature',
@@ -51,7 +57,9 @@ window.SEED_ALBUMS = [
       'https://picsum.photos/seed/nature-2/1200/800',
       'https://picsum.photos/seed/nature-3/1200/800',
       'https://picsum.photos/seed/nature-4/1200/800'
-    ]
+    ],
+    pinned: false,
+    views: 92
   },
   {
     id: 'seasons',
@@ -64,7 +72,9 @@ window.SEED_ALBUMS = [
       'https://picsum.photos/seed/seasons-summer/1200/800',
       'https://picsum.photos/seed/seasons-autumn/1200/800',
       'https://picsum.photos/seed/seasons-winter/1200/800'
-    ]
+    ],
+    pinned: false,
+    views: 47
   },
   {
     id: 'color',
@@ -76,6 +86,8 @@ window.SEED_ALBUMS = [
       'https://picsum.photos/seed/color-1/1200/800',
       'https://picsum.photos/seed/color-2/1200/800',
       'https://picsum.photos/seed/color-3/1200/800'
-    ]
+    ],
+    pinned: false,
+    views: 31
   }
 ];

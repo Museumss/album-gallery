@@ -1,9 +1,10 @@
 /* ============================================================
- * 前台展示：路由 / 搜索 / 网格 / 详情 / 灯箱
+ * 前台展示：路由 / 搜索 / 网格 / 详情 / 灯箱 / 关于 / 配置
  * ============================================================ */
 (function () {
   const homeView = document.getElementById('homeView');
   const detailView = document.getElementById('detailView');
+  const aboutView = document.getElementById('aboutView');
   const albumGrid = document.getElementById('albumGrid');
   const photoGrid = document.getElementById('photoGrid');
   const searchInput = document.getElementById('searchInput');
@@ -23,14 +24,25 @@
     }[c]));
   }
 
-  function coverHTML(album, i) {
+  function coverHTML(album) {
     const cover = Store.coverOf(album);
-    if (!cover) {
-      return '<div class="cover-fallback">🖼️</div>';
-    }
+    if (!cover) return '<div class="cover-fallback">🖼️</div>';
     return `<img src="${escapeHTML(cover)}" alt="${escapeHTML(album.title)}封面"
       loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
       <div class="cover-fallback" style="display:none">🖼️</div>`;
+  }
+
+  /* ---------- 站点配置应用 ---------- */
+  function applySettings() {
+    const s = Store.getSettings();
+    document.title = s.siteTitle || '相册集展示';
+    document.getElementById('brandTitle').textContent = s.siteTitle || '相册集展示';
+    document.getElementById('footerCopyright').textContent = s.copyright || '';
+
+    const about = document.getElementById('aboutContent');
+    about.innerHTML = (s.aboutText || '')
+      .split('\n').filter((p) => p.trim())
+      .map((p) => `<p>${escapeHTML(p)}</p>`).join('');
   }
 
   /* ---------- 首页渲染 ---------- */
@@ -39,7 +51,9 @@
     const albums = Store.search(keyword);
 
     detailView.hidden = true;
+    aboutView.hidden = true;
     homeView.hidden = false;
+    setActiveNav('home');
 
     resultMeta.textContent = keyword
       ? `找到 ${albums.length} 个与“${keyword}”相关的相册`
@@ -60,17 +74,20 @@
         aria-label="查看相册 ${escapeHTML(a.title)}">
         <div class="album-cover skeleton">
           ${coverHTML(a)}
+          ${a.pinned ? '<span class="pin-badge">置顶</span>' : ''}
           <span class="album-count">${(a.images || []).length} 张</span>
         </div>
         <div class="album-info">
           <div class="album-title">${escapeHTML(a.title)}</div>
-          <div class="album-date">${escapeHTML(a.date || '—')}</div>
+          <div class="album-date">
+            ${escapeHTML(a.date || '—')}
+            <span class="views">👁 ${Number(a.views) || 0} 次阅读</span>
+          </div>
           <div class="album-desc">${escapeHTML(a.description || '')}</div>
         </div>
       </div>
     `).join('');
 
-    // 图片加载完成后移除骨架屏
     albumGrid.querySelectorAll('.album-cover img').forEach((img) => {
       const done = () => img.parentElement.classList.remove('skeleton');
       img.complete ? done() : img.addEventListener('load', done);
@@ -79,21 +96,25 @@
   }
 
   /* ---------- 详情渲染 ---------- */
-  function renderDetail(id) {
+  async function renderDetail(id) {
     const album = Store.getById(id);
     homeView.hidden = true;
+    aboutView.hidden = true;
     detailView.hidden = false;
+    setActiveNav('');
 
     if (!album) {
-      detailView.querySelector('.detail-head').innerHTML =
+      document.querySelector('#detailHead').innerHTML =
         '<div class="empty-state"><div class="icon">📭</div><div>相册不存在或已被删除</div></div>';
       photoGrid.innerHTML = '';
       return;
     }
 
+    const views = await Store.bumpViews(id);
+
     document.getElementById('detailTitle').textContent = album.title;
     document.getElementById('detailMeta').textContent =
-      `${album.date || '—'} · ${(album.images || []).length} 张照片`;
+      `${album.date || '—'} · ${(album.images || []).length} 张照片 · 👁 ${views} 次阅读`;
     document.getElementById('detailDesc').textContent = album.description || '';
 
     const images = album.images || [];
@@ -121,6 +142,20 @@
     });
 
     lightboxImages = images;
+  }
+
+  /* ---------- 关于页 ---------- */
+  function renderAbout() {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    aboutView.hidden = false;
+    setActiveNav('about');
+  }
+
+  function setActiveNav(route) {
+    document.querySelectorAll('#topnav a[data-route]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.route === route);
+    });
   }
 
   /* ---------- 灯箱 ---------- */
@@ -152,11 +187,9 @@
   function route() {
     const hash = location.hash || '#/';
     const match = hash.match(/^#\/album\/([^/]+)/);
-    if (match) {
-      renderDetail(decodeURIComponent(match[1]));
-    } else {
-      renderHome();
-    }
+    if (match) renderDetail(decodeURIComponent(match[1]));
+    else if (hash === '#/about') renderAbout();
+    else renderHome();
     window.scrollTo({ top: 0 });
   }
 
@@ -199,7 +232,9 @@
   window.addEventListener('hashchange', route);
 
   /* ---------- 启动 ---------- */
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
+    await Store.init();
+    applySettings();
     route();
     setTimeout(() => document.getElementById('splash').classList.add('hide'), 420);
   });

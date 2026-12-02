@@ -32,28 +32,137 @@
 
   <!-- 管理视图 -->
   <main class="admin-page" id="adminView" hidden>
-    <div class="admin-head">
-      <h1>相册列表</h1>
-      <div class="topbar-actions">
-        <button class="btn" id="exportBtn">导出 JSON</button>
-        <button class="btn" id="importBtn">导入 JSON</button>
-        <input type="file" id="importFile" accept=".json" hidden />
-        <button class="btn btn-primary" id="newBtn">＋ 新建相册</button>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="albums">相册管理</button>
+      <button class="tab-btn" data-tab="media">图片库</button>
+      <button class="tab-btn" data-tab="settings">站点设置</button>
     </div>
 
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th>封面</th>
-          <th>名称 / 描述</th>
-          <th>日期</th>
-          <th>照片</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody id="adminTbody"></tbody>
-    </table>
+    <!-- 相册管理 -->
+    <section class="tab-panel active" id="panel-albums">
+      <div class="admin-head">
+        <h1>相册列表</h1>
+        <div class="topbar-actions">
+          <button class="btn" id="exportBtn">导出 JSON</button>
+          <button class="btn" id="importBtn">导入 JSON</button>
+          <input type="file" id="importFile" accept=".json" hidden />
+          <button class="btn btn-primary" id="newBtn">＋ 新建相册</button>
+        </div>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>封面</th>
+            <th>名称 / 描述</th>
+            <th>日期</th>
+            <th>照片</th>
+            <th>阅读量</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="adminTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- 图片库 -->
+    <section class="tab-panel" id="panel-media">
+      <div class="admin-head">
+        <h1>图片库</h1>
+        <div class="topbar-actions">
+          <span class="hint-text" id="mediaSummary"></span>
+        </div>
+      </div>
+      <div class="media-grid" id="mediaGrid"></div>
+    </section>
+
+    <!-- 站点设置 -->
+    <section class="tab-panel" id="panel-settings">
+      <form id="settingsForm">
+        <div class="settings-card">
+          <h2>基本信息</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sSiteTitle">站点标题</label>
+              <input type="text" id="sSiteTitle" placeholder="相册集展示" />
+            </div>
+            <div class="form-group">
+              <label for="sCopyright">页脚版权信息</label>
+              <input type="text" id="sCopyright" placeholder="© 2026 相册集展示. 保留所有权利" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="sAbout">关于页面内容</label>
+            <textarea id="sAbout" placeholder="关于本站的介绍，支持换行"></textarea>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h2>图片压缩（WebP）</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sQuality">WebP 质量（0.1 - 1）</label>
+              <input type="number" id="sQuality" min="0.1" max="1" step="0.05" />
+            </div>
+            <div class="form-group">
+              <label for="sMaxWidth">最大宽度（px）</label>
+              <input type="number" id="sMaxWidth" min="320" step="80" />
+            </div>
+          </div>
+          <p class="hint-text">本地上传的图片会等比缩放到该宽度并导出为 WebP，减小体积、降低访问压力。</p>
+        </div>
+
+        <div class="settings-card">
+          <h2>水印</h2>
+          <div class="form-group check-row">
+            <input type="checkbox" id="sWmEnabled" />
+            <label for="sWmEnabled" style="margin:0">启用水印</label>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sWmText">水印文字</label>
+              <input type="text" id="sWmText" placeholder="相册集展示" />
+            </div>
+            <div class="form-group">
+              <label for="sWmPosition">位置</label>
+              <select id="sWmPosition" style="width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:14px">
+                <option value="bottom-right">右下角</option>
+                <option value="bottom-center">底部居中</option>
+                <option value="center">居中</option>
+                <option value="tiled">平铺</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sWmOpacity">不透明度（0 - 1）</label>
+              <input type="number" id="sWmOpacity" min="0.1" max="1" step="0.05" />
+            </div>
+            <div class="form-group">
+              <label for="sWmColor">颜色</label>
+              <input type="color" id="sWmColor" style="height:42px;padding:4px" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="sWmLogo">水印 Logo（可选，本地图片）</label>
+            <input type="file" id="sWmLogo" accept="image/*" />
+            <div id="logoPreview" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h2>Cloudflare R2 存储</h2>
+          <div class="form-group">
+            <label for="sR2Url">R2 公共访问域名</label>
+            <input type="text" id="sR2Url" placeholder="https://pub-xxxx.r2.dev 或自定义域名，不带结尾斜杠" />
+            <p class="hint-text">未填写时，本地上传的图片仅以浏览器临时对象 URL 保留；接入 R2 后图片会持久化存储到桶中。</p>
+          </div>
+        </div>
+
+        <div class="modal-foot" style="justify-content:flex-start">
+          <button type="submit" class="btn btn-primary">保存站点设置</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <!-- 编辑弹窗 -->
@@ -65,9 +174,15 @@
           <label for="fTitle">相册名称 *</label>
           <input type="text" id="fTitle" required placeholder="例如：自然风光" />
         </div>
-        <div class="form-group">
-          <label for="fDate">日期</label>
-          <input type="date" id="fDate" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fDate">日期</label>
+            <input type="date" id="fDate" />
+          </div>
+          <div class="form-group check-row" style="padding-top:26px">
+            <input type="checkbox" id="fPinned" />
+            <label for="fPinned" style="margin:0">置顶展示</label>
+          </div>
         </div>
         <div class="form-group">
           <label for="fDesc">描述</label>
@@ -78,9 +193,9 @@
           <input type="text" id="fCover" placeholder="https://…/cover.jpg" />
         </div>
         <div class="form-group">
-          <label>照片列表</label>
+          <label>照片列表（三方链接 或 本地上传）</label>
           <div class="image-list" id="imageList"></div>
-          <button type="button" class="btn" id="addImageBtn" style="margin-top:10px">＋ 添加一张照片</button>
+          <button type="button" class="btn" id="addImageBtn" style="margin-top:10px">＋ 添加链接</button>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn" id="cancelBtn">取消</button>
@@ -95,6 +210,7 @@
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/imagekit.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

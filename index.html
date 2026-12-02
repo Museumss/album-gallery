@@ -19,11 +19,13 @@
     <div class="container topbar-inner">
       <a class="brand" href="#/">
         <span class="brand-dot"></span>
-        <span>相册集展示</span>
+        <span id="brandTitle">相册集展示</span>
       </a>
-      <div class="topbar-actions">
+      <nav class="topnav" id="topnav">
+        <a href="#/" data-route="home">主页</a>
+        <a href="#/about" data-route="about">关于</a>
         <a class="btn" href="admin.html">后台管理</a>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -46,7 +48,7 @@
 
     <!-- 详情视图：单个相册的图片 -->
     <section id="detailView" hidden>
-      <div class="detail-head">
+      <div class="detail-head" id="detailHead">
         <a class="back-link" href="#/">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -61,7 +63,22 @@
       </div>
       <div class="photo-grid" id="photoGrid"></div>
     </section>
+
+    <!-- 关于视图 -->
+    <section id="aboutView" hidden>
+      <div class="about-page">
+        <h1 class="detail-title">关于</h1>
+        <div class="about-content" id="aboutContent"></div>
+      </div>
+    </section>
   </main>
+
+  <!-- 页脚版权 -->
+  <footer class="site-footer">
+    <div class="container">
+      <span id="footerCopyright">© 2026 相册集展示. 保留所有权利</span>
+    </div>
+  </footer>
 
   <!-- 图片灯箱 -->
   <div class="lightbox" id="lightbox">

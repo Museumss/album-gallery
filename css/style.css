@@ -569,3 +569,159 @@ button { font-family: inherit; cursor: pointer; }
 @media (max-width: 380px) {
   .album-grid, .photo-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- 顶部导航链接 ---------- */
+.topnav { display: flex; align-items: center; gap: 20px; }
+
+.topnav a { font-size: 15px; color: var(--text-sub); transition: color 0.2s ease; }
+
+.topnav a:hover { color: var(--primary); }
+
+.topnav a.active { color: var(--primary); font-weight: 600; }
+
+.topnav a.btn { color: var(--text); }
+.topnav a.btn:hover { color: var(--primary); }
+
+/* ---------- 置顶徽标 / 阅读量 ---------- */
+.pin-badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: rgba(59, 130, 246, 0.92);
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.album-date { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.views { color: var(--text-faint); font-size: 13px; }
+
+/* ---------- 关于页 ---------- */
+.about-page { max-width: 720px; padding: 40px 0 80px; }
+
+.about-content p { color: var(--text-sub); font-size: 15px; margin-bottom: 14px; white-space: pre-line; }
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* ---------- 后台标签页 ---------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 12px 18px;
+  font-size: 15px;
+  color: var(--text-sub);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp 0.3s ease both; }
+
+/* ---------- 媒体库 ---------- */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.media-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.media-card .media-thumb {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eef0f3;
+}
+
+.media-card .media-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.media-meta { padding: 12px 14px; font-size: 13px; color: var(--text-sub); }
+
+.media-meta .media-name {
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-actions { padding: 0 14px 14px; display: flex; gap: 8px; }
+
+.media-actions .btn { padding: 6px 12px; font-size: 13px; }
+
+/* ---------- 设置表单 ---------- */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+
+.check-row input { width: 16px; height: 16px; }
+
+.settings-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.settings-card h2 { font-size: 16px; margin-bottom: 18px; }
+
+.hint-text { font-size: 12px; color: var(--text-faint); margin-top: 6px; }
+
+/* ---------- 图片行（链接 + 本地上传） ---------- */
+.image-row { flex-wrap: wrap; }
+
+.image-row .row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #eef0f3;
+  flex: none;
+}
+
+.image-row .btn { flex: none; }
+
+.upload-result {
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-sub);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.upload-result .size-badge { color: var(--primary); }
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: 1fr; }
+  .topnav { gap: 14px; }
+}
