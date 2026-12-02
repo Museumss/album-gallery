@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>后台管理 · 相册集展示</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#/">
+        <span class="brand-dot"></span>
+        <span>相册集 · 后台管理</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn" href="index.html">返回前台</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 登录视图 -->
+  <div class="login-card" id="loginView">
+    <h1>管理员登录</h1>
+    <p>请输入后台密码以管理相册</p>
+    <div class="form-group">
+      <label for="passwordInput">密码</label>
+      <input type="password" id="passwordInput" placeholder="请输入密码" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" id="loginBtn" style="width:100%">登录</button>
+  </div>
+
+  <!-- 管理视图 -->
+  <main class="admin-page" id="adminView" hidden>
+    <div class="admin-head">
+      <h1>相册列表</h1>
+      <div class="topbar-actions">
+        <button class="btn" id="exportBtn">导出 JSON</button>
+        <button class="btn" id="importBtn">导入 JSON</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+        <button class="btn btn-primary" id="newBtn">＋ 新建相册</button>
+      </div>
+    </div>
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>封面</th>
+          <th>名称 / 描述</th>
+          <th>日期</th>
+          <th>照片</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="adminTbody"></tbody>
+    </table>
+  </main>
+
+  <!-- 编辑弹窗 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal">
+      <h2 id="modalTitle">新建相册</h2>
+      <form id="albumForm">
+        <div class="form-group">
+          <label for="fTitle">相册名称 *</label>
+          <input type="text" id="fTitle" required placeholder="例如：自然风光" />
+        </div>
+        <div class="form-group">
+          <label for="fDate">日期</label>
+          <input type="date" id="fDate" />
+        </div>
+        <div class="form-group">
+          <label for="fDesc">描述</label>
+          <textarea id="fDesc" placeholder="一句话介绍这个相册"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fCover">封面图 URL（留空则取第一张照片）</label>
+          <input type="text" id="fCover" placeholder="https://…/cover.jpg" />
+        </div>
+        <div class="form-group">
+          <label>照片列表</label>
+          <div class="image-list" id="imageList"></div>
+          <button type="button" class="btn" id="addImageBtn" style="margin-top:10px">＋ 添加一张照片</button>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="cancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
